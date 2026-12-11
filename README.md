@@ -4,7 +4,7 @@
 
 A collection of agent skills for long or autonomous coding sessions. They keep the context window small and the chat quiet, and they make sure that what an agent publishes (pull requests, releases, issue comments) says clearly what changed and who wrote it.
 
-Each skill is a self-contained `SKILL.md` in the [Agent Skills](https://agentskills.io) format. They work in Claude Code, the Claude apps, Hermes Agent, and any other agent that reads skill files. Use whichever ones you need.
+Each skill is a self-contained `SKILL.md` in the [Agent Skills](https://agentskills.io) format. They work in Claude Code, the Claude apps, opencode, Hermes Agent, and any other agent that reads skill files. Use whichever ones you need.
 
 <p align="center">
   <img src="assets/skills-flow.svg" alt="How the skills fit into one long agent session: github-lookup before building, repo-map and frugal-context to get oriented, lean-output, radical-compression and checkpoint in every work cycle, then github-actions, github-docs, github-releases and linear-issues when shipping. silent-mode spans the whole session." width="100%">
@@ -84,6 +84,10 @@ cp -r /tmp/vibes-skills/.claude/skills/* ~/.claude/skills/
 ### Claude apps
 
 Each [release](https://github.com/richardkfm/vibes/releases/latest) attaches one zip per skill. Download the ones you want and upload them where you manage skills in Claude's settings.
+
+### opencode
+
+opencode auto-loads skills from `~/.claude/skills/`, so installing them for Claude Code (above) is all the setup there is — nothing else to do. For a project-only install, copy the folders into `.opencode/skills/` or `~/.config/opencode/skills/` instead, or register any other location via `skills.paths` in `opencode.json`.
 
 ### Hermes Agent
 
