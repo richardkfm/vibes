@@ -9,7 +9,9 @@ instructions and bundled files in the shape Hermes expects:
   60 characters;
 - a "When to Use" section, which Hermes's skill linter looks for, filled from
   the trigger part of the source description;
-- Hermes frontmatter (version, author, license, metadata.hermes).
+- Hermes frontmatter (version, author, license, metadata.hermes);
+- "Hermes Agent" as the signature in comment examples, so the agent does not
+  copy another agent's name.
 
 Never edit a Hermes copy by hand: edit the source and re-run this script.
 
@@ -49,9 +51,14 @@ MIRRORS: dict[str, dict] = {
         "description": "Use when opening a PR or changing documented behavior.",
         "tags": ["GitHub", "Documentation", "README", "Pull Requests"],
     },
+    "agent-comments": {
+        "category": "productivity",
+        "description": "Use before posting any comment. Short, quoted, signed.",
+        "tags": ["Comments", "GitHub", "Linear", "Attribution", "Team"],
+    },
     "linear-issues": {
         "category": "productivity",
-        "description": "Use for any Linear issue work. Marks agent comments.",
+        "description": "Use for any Linear issue work. Signs agent comments.",
         "tags": ["Linear", "Issues", "Comments", "Project Management"],
     },
 }
@@ -61,6 +68,10 @@ HERMES_MAX_DESCRIPTION = 60
 AUTHOR = "richardkfm/vibes"
 LICENSE = "MIT"
 DEFAULT_VERSION = "1.0.0"
+
+# The tag line under example comments names the agent that posts them.
+SOURCE_SIGNATURE = re.compile(r"^— Claude Code \(agent\)", re.M)
+HERMES_SIGNATURE = "— Hermes Agent (agent)"
 
 NAME_RE = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 RELATED_RE = re.compile(r"^#{2,}\s*Related skills\s*$(.*?)(?=^#{1,6}\s|\Z)", re.M | re.S | re.I)
@@ -102,6 +113,7 @@ def with_when_to_use(body: str, source_description: str) -> str:
 def render_skill_md(name: str, config: dict, known: set[str]) -> str:
     source = CLAUDE_DIR / name / "SKILL.md"
     meta, body = split_frontmatter(source.read_text(encoding="utf-8"))
+    body = SOURCE_SIGNATURE.sub(HERMES_SIGNATURE, body)
     version = str((meta.get("metadata") or {}).get("version", DEFAULT_VERSION))
     description = config["description"]
     if len(description) > HERMES_MAX_DESCRIPTION or not description.endswith("."):

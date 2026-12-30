@@ -7,7 +7,7 @@ A collection of agent skills for long or autonomous coding sessions. They keep t
 Each skill is a self-contained `SKILL.md` in the [Agent Skills](https://agentskills.io) format. They work in Claude Code, the Claude apps, opencode, Hermes Agent, and any other agent that reads skill files. Use whichever ones you need.
 
 <p align="center">
-  <img src="assets/skills-flow.svg" alt="How the skills fit into one long agent session: github-lookup before building, repo-map and frugal-context to get oriented, lean-output, radical-compression and checkpoint in every work cycle, then github-actions, github-docs, github-releases and linear-issues when shipping. silent-mode spans the whole session." width="100%">
+  <img src="assets/skills-flow.svg" alt="How the skills fit into one long agent session: github-lookup before building, repo-map and frugal-context to get oriented, lean-output, radical-compression and checkpoint in every work cycle, then github-actions, github-docs, github-releases, linear-issues and agent-comments when shipping. silent-mode spans the whole session." width="100%">
 </p>
 
 ## Skills
@@ -28,15 +28,23 @@ Each skill is a self-contained `SKILL.md` in the [Agent Skills](https://agentski
 | Skill | What it does |
 |---|---|
 | [`github-lookup`](.claude/skills/github-lookup/SKILL.md) | Before building a new project or feature from scratch, search GitHub for existing repos that already solve it, then decide whether to depend, fork, inline, or contribute upstream. |
-| [`github-actions`](.claude/skills/github-actions/SKILL.md) | Write and debug GitHub Actions workflows: start from how the repo already builds, keep permissions minimal, pin actions to commit SHAs, validate before pushing, then watch the run. |
+| [`github-actions`](.claude/skills/github-actions/SKILL.md) | Write and debug GitHub Actions workflows: start from how the repo already builds, keep permissions minimal, lock or pin every action, validate before pushing, then watch the run. |
 | [`github-docs`](.claude/skills/github-docs/SKILL.md) | Document a change where its readers will look, scaled to its blast radius: the README in a solo repo, the PR description in a team repo, with migration and rollback notes when a change is wide. |
 | [`github-releases`](.claude/skills/github-releases/SKILL.md) | Cut a release: work out the next version, tag the right commit, and publish release notes people can act on. Confirms before the irreversible public steps. |
 
-### Linear
+### Working in a team
 
 | Skill | What it does |
 |---|---|
-| [`linear-issues`](.claude/skills/linear-issues/SKILL.md) | Work Linear issues and comment in short plain language, wrapped in quotation marks with an `— agent` tag, so teammates always know an agent wrote it. |
+| [`agent-comments`](.claude/skills/agent-comments/SKILL.md) | Keep every comment an agent posts short, quoted and signed with the agent's name, on GitHub, Linear, Jira, Slack or anywhere else it uses a person's account. |
+| [`linear-issues`](.claude/skills/linear-issues/SKILL.md) | Work Linear issues: read the discussion, link the PR, make the smallest write, and ask before changing what the team plans by. |
+
+Every comment looks like this, so teammates know at a glance that no human wrote it:
+
+```text
+"Fixed in PR #42. The retry loop ran before the token refresh, so the first call always failed. Tests pass."
+— Claude Code (agent) for Sam
+```
 
 ### Writing, design and building
 
@@ -53,9 +61,9 @@ Written for Hermes Agent and its tools:
 | Skill | What it does |
 |---|---|
 | [`github-repo-finder`](.hermes/skills/github/github-repo-finder/SKILL.md) | Search GitHub for existing repositories with similar concepts to avoid duplication and enable forking. |
-| [`github-workflow`](.hermes/skills/github/github-workflow/SKILL.md) | Repository selection, PAT authentication, and PR workflow conventions for Hermes: finds which repo to work in and creates draft PRs only. |
+| [`github-workflow`](.hermes/skills/github/github-workflow/SKILL.md) | Repository selection, PAT authentication, and PR workflow conventions for Hermes: finds which repo to work in, creates draft PRs only, and signs its comments. |
 
-Four of the skills above are also kept in the Hermes layout, with Hermes frontmatter and the same instructions: [`github-actions`](.hermes/skills/github/github-actions/SKILL.md), [`github-docs`](.hermes/skills/github/github-docs/SKILL.md), [`github-releases`](.hermes/skills/github/github-releases/SKILL.md) and [`linear-issues`](.hermes/skills/productivity/linear-issues/SKILL.md). These copies are generated from `.claude/skills`; see [Maintaining](#maintaining).
+Five of the skills above are also kept in the Hermes layout, with Hermes frontmatter and the same instructions: [`github-actions`](.hermes/skills/github/github-actions/SKILL.md), [`github-docs`](.hermes/skills/github/github-docs/SKILL.md), [`github-releases`](.hermes/skills/github/github-releases/SKILL.md), [`agent-comments`](.hermes/skills/productivity/agent-comments/SKILL.md) and [`linear-issues`](.hermes/skills/productivity/linear-issues/SKILL.md). These copies are generated from `.claude/skills`; see [Maintaining](#maintaining).
 
 ## Installation
 
@@ -96,7 +104,7 @@ mkdir -p ~/.hermes/skills
 cd /tmp/vibes-skills
 # Hermes-layout skills, grouped by category
 cp -r .hermes/skills/* ~/.hermes/skills/
-# The rest are agent-agnostic; skip the four already copied above
+# The rest are agent-agnostic; skip the five already copied above
 for dir in .claude/skills/*/; do
   name=$(basename "$dir")
   ls -d .hermes/skills/*/"$name" >/dev/null 2>&1 || cp -r "$dir" ~/.hermes/skills/
@@ -115,7 +123,7 @@ The skills follow the standard format: a YAML frontmatter block with `name` and 
 
 ```bash
 pip install pyyaml
-python3 scripts/validate_skills.py        # spec limits, links, cross-references, README entries
+python3 scripts/validate_skills.py        # spec limits, links, comment signatures, README entries
 python3 scripts/sync_hermes_skills.py     # regenerate the Hermes copies
 ```
 

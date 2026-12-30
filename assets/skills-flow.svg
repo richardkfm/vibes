@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="570" viewBox="0 0 1200 570" role="img" aria-labelledby="flow-title flow-desc">
   <title id="flow-title">How the vibes skills fit into one long agent session</title>
-  <desc id="flow-desc">A timeline read left to right. Before building: github-lookup searches GitHub for an existing solution. Getting oriented: repo-map and frugal-context. Working in cycles: lean-output, radical-compression and checkpoint form a loop; context fills during a cycle and drops when the cycle is compressed. Shipping: github-actions for CI, github-docs for the README and PR, github-releases for the tag and release, linear-issues for a comment on the issue. silent-mode spans the whole session. humanize-language, web-ux-design and prompt-to-code are used on demand.</desc>
+  <desc id="flow-desc">A timeline read left to right. Before building: github-lookup searches GitHub for an existing solution. Getting oriented: repo-map and frugal-context. Working in cycles: lean-output, radical-compression and checkpoint form a loop; context fills during a cycle and drops when the cycle is compressed. Shipping: github-actions for CI, github-docs for the README and PR, github-releases for the tag and release, linear-issues for the issue, agent-comments for short signed comments. silent-mode spans the whole session. humanize-language, web-ux-design and prompt-to-code are used on demand.</desc>
 
   <style>
     /* Palette, shared with hero.svg. */
@@ -202,7 +202,10 @@
   <text class="gloss" x="962" y="368">tag and release</text>
   <rect class="card" x="948" y="396" width="212" height="64" rx="8"/>
   <text class="name" x="962" y="423">linear-issues</text>
-  <text class="gloss" x="962" y="444">comment on the issue</text>
+  <text class="gloss" x="962" y="444">update the issue</text>
+  <rect class="card" x="948" y="472" width="212" height="64" rx="8"/>
+  <text class="name" x="962" y="499">agent-comments</text>
+  <text class="gloss" x="962" y="520">short, quoted, signed</text>
 
   <!-- Used on demand, at any point. -->
   <text class="quiet-label" x="40" y="522">On demand</text>

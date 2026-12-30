@@ -52,19 +52,17 @@ jobs:
           gh release create "$TAG" "${flags[@]}" dist/*
 ```
 
-Resolve both placeholders the way `github-actions` describes; do not copy a SHA
-or version from memory. `gh` is preinstalled on GitHub-hosted runners and reads
+Resolve the placeholder the way `github-actions` describes (lockfile or SHA); do
+not copy a SHA or version from memory. `gh` is preinstalled on GitHub-hosted runners and reads
 its token from `GH_TOKEN`.
 
 ## The choices behind it
 
 - **Version-shaped tag patterns**, so a tag like `vendor-import` starts nothing.
-- **Draft by default.** The workflow attaches assets and generated notes. A
-  person, or the agent once it has the go-ahead, then puts the written notes in
-  place and publishes with `gh release edit <tag> --notes-file notes.md
-  --draft=false`, so watchers are notified with the final notes. Drop `--draft`
-  for hands-off publishing, but keep it where immutable releases are enabled:
-  assets cannot change once a release is published.
+- **Draft by default.** A person, or the agent once it has the go-ahead, puts the
+  written notes in place and publishes with `gh release edit <tag> --notes-file
+  notes.md --draft=false`. Drop `--draft` for hands-off publishing, but keep it
+  where immutable releases are enabled: assets are locked once published.
 - **Write access on one job only.** The workflow default is `contents: read`;
   build and test jobs added later stay read-only.
 - **Tag name through `env`.** Ref names may contain shell metacharacters, so
@@ -81,6 +79,12 @@ its token from `GH_TOKEN`.
 - **Tests before release.** Run the CI checks as a job the release job
   `needs:`, or call the CI workflow as a reusable workflow, so a red commit
   cannot ship.
+- **Build provenance** for binaries or packages people run. Add
+  `actions/attest` after the build with `subject-path: dist/*`, and give that job
+  `id-token: write` and `attestations: write` on top of its contents permission.
+  Users check a file with `gh attestation verify FILE -R OWNER/REPO`. Skip it for
+  test builds. Immutable releases already get a release attestation, which proves
+  what was published, not how it was built.
 - **Package publishing** in a separate job that `needs:` the build, with its
   own minimal permissions, a protected `environment`, and OIDC trusted
   publishing (`id-token: write`) in place of a stored token.
