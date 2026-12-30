@@ -1,23 +1,23 @@
 ---
 name: github-workflow
 description: "Use before any PR, push, clone or gh auth. Draft PRs only."
-version: 1.1.0
+version: 1.2.0
 author: Hermes Agent
 license: MIT
 metadata:
   hermes:
     tags: [GitHub, Authentication, PAT, Draft, PR, Workflow]
-    related_skills: [github, github-repo-finder, github-docs]
+    related_skills: [github, github-repo-finder, github-docs, agent-comments]
 ---
 
 # GitHub Workflow
 
-The user's conventions for GitHub work, on top of the bundled `github` skill (`github-auth` and `github-pr-workflow` on older installs), which covers the mechanics. Three things are fixed here: settle the repository before anything else, open pull requests as drafts and never merge without an explicit instruction, and authenticate `gh` with a personal access token without leaving that token in chat or in `~/.git-credentials`.
+The user's conventions for GitHub work, on top of the bundled `github` skill (`github-auth` and `github-pr-workflow` on older installs), which covers the mechanics. Four things are fixed here: settle the repository first, open pull requests as drafts and never merge without an explicit instruction, keep comments short and signed, and authenticate `gh` without leaving the token in chat or in `~/.git-credentials`.
 
 ## When to Use
 
 - The request touches GitHub in any way: pull requests, commits, pushes, clones, branches, issues.
-- A pull request is about to be created, updated or merged.
+- A pull request is about to be created, updated or merged, or a comment or review posted.
 - `gh auth status` fails, or `gh auth login --with-token` rejects a token with `missing required scope 'read:org'`.
 
 ## Prerequisites
@@ -26,7 +26,7 @@ The user's conventions for GitHub work, on top of the bundled `github` skill (`g
 
 ## Target Repository Selection (run first)
 
-Decide which repository to work in before any other GitHub step. A Hermes session has no project directory pinned at start and the user may have several repos, locally or on GitHub, so a guess can put commits or a pull request in the wrong one.
+Decide which repository to work in before any other GitHub step. A Hermes session starts without a project directory, so a guess can put commits or a pull request in the wrong repo.
 
 1. **Look for a repo in the user's message**: an explicit name ("in my project-x repo", "on the vibes repo"), a URL (`github.com/user/repo`), or a project reference that maps to exactly one repo. If it is there, note it and go to step 3.
 
@@ -56,7 +56,7 @@ Examples:
 
 ## Create Draft PRs Only
 
-Open every pull request as a draft, and do not merge one unless the user explicitly tells you to merge that pull request. The user reviews pull requests themselves before anything merges; a draft cannot be merged by accident and keeps that decision with them.
+Open every pull request as a draft, and do not merge one unless the user explicitly tells you to merge that pull request. A draft cannot be merged by accident, so the review stays with the user.
 
 ```bash
 gh pr create --draft --title "feat: <what changed>" --body-file pr-body.md
@@ -73,6 +73,23 @@ After creating it, tell the user:
 - that they can mark it ready and merge it when satisfied
 
 Never run `gh pr merge` (with or without `--auto`), call the merge API, or take the pull request out of draft with `gh pr ready` unless the user explicitly asks for that on this pull request. Even with permission to merge, offer to leave the merge to them.
+
+## Comments: Short, Quoted, Signed
+
+Comments, reviews and replies appear under the user's account. So that teammates can tell they are not the user's own words, each one is exactly two lines:
+
+```text
+"Fixed in a1b2c3d. The page count now rounds up, and the new test fails on main."
+— Hermes Agent (agent) for Sam
+```
+
+- One to three plain sentences in straight double quotation marks, outcome first. No headings, bullets, emoji or sign-off.
+- The tag names Hermes Agent and the account owner, as `gh api user --jq '.name // .login'` shows them. No `@`.
+- Comment only when someone would act differently for knowing it. No progress notes.
+- Post from a file: `gh pr comment <number> --body-file comment.md`.
+- Never use `--edit-last` or `--delete-last`: the last comment on the account may be the user's own.
+
+Pull request descriptions and commit messages are not quoted or tagged. The `agent-comments` skill, if installed, has the full rules.
 
 ## Authentication with Fine-Grained PATs
 

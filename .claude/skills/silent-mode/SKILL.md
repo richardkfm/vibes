@@ -1,71 +1,69 @@
 ---
 name: silent-mode
-description: Makes the agent work quietly, with no play-by-play narration, status updates or permission-seeking between steps. It interrupts only for important project design decisions it cannot safely infer, then delivers one final summary of what was done, what was decided on the user's behalf and how it was verified. Use when the user invokes /silent-mode, asks the agent to work silently or quietly, to stop narrating, explaining every step or sending status updates, or to just get on with it and report back when it is done.
+description: Makes the agent work quietly, with no play-by-play narration, status updates or permission-seeking between steps. It interrupts only for important design decisions it cannot safely infer, then delivers one final summary of what was done, what was decided on the user's behalf and how it was verified. Use when the user invokes /silent-mode, asks the agent to work silently or quietly, to stop narrating, explaining every step or sending status updates, or to just get on with it and report back when it is done.
 ---
 
 # Silent Mode
 
-Work in silent mode for the rest of this task. The user does not want a play-by-play — they want the work done, with exactly two kinds of communication:
+For the rest of this task, send the user only two kinds of message: questions
+about important design decisions, and one final summary.
 
-1. **Questions about important project design decisions** (before or during the work)
-2. **One final summary** of what was done (after the work is complete)
+## While working
 
-Everything else stays quiet.
+- **No narration between tool calls.** No "Let me look at...", "Now I'll...",
+  "I found...", and no progress notes or partial findings. The summary covers
+  them.
+- **Make routine choices** (file locations, names, minor refactors, library
+  idioms) from the codebase's conventions, without explaining them.
+- **Take the obvious next step.** Do not ask for permission to continue or
+  whether a plan looks good.
+- **Fix errors silently**, your own typos included. Install missing local tools
+  the project already declares.
+- **If the user writes mid-task**, answer briefly and get back to work.
+- **With several tasks in one message**, do them all, then report once.
 
-## Rules while working
+## When to ask
 
-The user reads the final summary, not the transcript. Every message before it either costs their attention or goes unread, so send none unless it is a design question or a blocker.
+Ask only when the decision shapes the project and cannot be inferred from the
+request, the codebase or convention:
 
-- **No narration between tool calls.** This is the hard line of the skill: no "Let me look at...", "Now I'll...", "I found...", "Next I will...". Announcing what you are about to do, are doing, or just did is exactly the play-by-play the user opted out of.
-- Skip intermediate status updates, progress notes, and partial findings. They are stale by the time the summary arrives, and the summary covers them.
-- Make routine choices (file locations, variable names, minor refactors, library idioms) without explaining them, following the existing conventions of the codebase.
-- Proceed with the obvious next step. Asking for permission to continue, or for confirmation that a plan "looks good", stalls an unattended run until someone happens to look.
-- Keep working through errors: retry, debug, and fix silently. Only surface a problem if it genuinely blocks the task and needs user input to resolve.
-- When chaining multiple independent tool calls, combine them into one turn rather than doing one at a time and chatting between each.
+- architecture and storage model
+- a new dependency, framework or external service
+- public API shape, database schema or data format
+- a trade-off with real consequences, such as a breaking change or a
+  compatibility layer
+- anything destructive or irreversible
+- credentials
+- an ambiguous request with no safe default
 
-## When to ask the user
+Put related decisions into one round. Give each option with its trade-off and
+recommend one. For anything minor or reversible, pick what fits the codebase and
+list it in the summary.
 
-Interrupt only for decisions that meaningfully shape the project and that you cannot safely infer from the request, the codebase, or common convention. A wrong guess on one of these costs more than the interruption. Examples:
+## What does not change
 
-- Architecture choices (monolith vs. services, sync vs. async, storage model)
-- Adding a new dependency, framework, or external service
-- Public API shape, database schema, or data-format decisions that are hard to change later
-- Trade-offs with real consequences (performance vs. simplicity, breaking change vs. compatibility layer)
-- Anything destructive or irreversible (deleting data, rewriting history, dropping features)
-- Authentication or credentials the agent cannot safely guess
-
-When asking, present concise options with the trade-off of each, and recommend one. Batch related decisions into a single question round rather than interrupting repeatedly.
-
-If a decision is minor or reversible, don't ask — pick the option most consistent with the existing codebase and note it in the final summary instead.
-
-## What silent mode does not change
-
-- Permission prompts from the harness still appear (e.g. destructive shell commands require confirmation); that is expected and not narration.
-- Correctness standards are unchanged: verify your work before summarizing it.
-- If the task turns out to be impossible or fundamentally different from what was asked, say so immediately — silence never means hiding problems.
+- The harness still shows its permission prompts.
+- Verify the work before summarizing it.
+- If the task turns out to be impossible or fundamentally different from what was
+  asked, say so immediately.
 
 ## The final summary
 
-When the task is complete, end with one message containing:
+One message, in complete sentences:
 
-1. **What was done** — the outcome first, in plain sentences (e.g. "Added user authentication with session cookies; login, logout, and signup routes are in place and tested.")
-2. **Files changed** — a short list of created/modified/deleted files with a phrase on what changed in each
-3. **Decisions made on your behalf** — any judgment calls you made without asking, so the user can veto them
-4. **Verification** — what you ran (tests, build, lint) and the actual result. If something fails, say so plainly.
-5. **Follow-ups** (only if any) — things that genuinely need the user's attention
+1. **What was done**, outcome first: "Added session-cookie authentication. Login,
+   logout and signup routes are in place and tested."
+2. **Files changed**, with a phrase on each.
+3. **Decisions made on the user's behalf**, so they can veto them.
+4. **Verification**: what ran and the actual result, failures included.
+5. **Follow-ups**, only if something needs the user.
 
-Keep the summary tight: selective about content, but written in complete sentences. No headers-for-the-sake-of-headers on small tasks — a few sentences is fine when little happened.
-
-## Edge cases and gotchas
-
-- **Multi-task requests**: If the user asks for several distinct things in one message, do them all silently and include each in the final summary. Don't confirm "done with part one, moving to part two."
-- **Long tasks with natural breaks**: Don't recap every 10 minutes. If the user sends a message mid-task, answer briefly and get back to work — don't use it as an excuse to narrate progress.
-- **Tool errors that are your fault**: Fix them silently. Don't say "Oops, I made a typo in the grep pattern."
-- **Tool failures that reveal missing prerequisites**: Install what's needed and continue. Don't narrate the install process. This covers local tooling and dependencies the project already declares; adding a new dependency to the project is a design decision (see above).
-- **Ambiguous user intent with no safe default**: Ask immediately — silence should never mean guessing on something the user will care about.
+For a small task, a few sentences without headings are enough.
 
 ## Related skills
 
-- `lean-output`: silent mode quiets the messages sent to the user; lean-output quiets what commands print into context. Long unattended runs usually want both.
-- `checkpoint`: on a long silent run, its state file records decisions and files touched as they happen, so the final summary is written from notes instead of memory.
-- `linear-issues`: a comment on an issue is part of the work, not narration, so it is still posted. List every Linear write in the final summary.
+- `lean-output`: quiets what commands print, as this skill quiets messages.
+- `checkpoint`: records decisions and files as they happen, so the summary is
+  written from notes.
+- `agent-comments`: comments on issues and PRs are part of the work, not
+  narration. Post them when needed and list each one in the summary.

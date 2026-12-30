@@ -3,8 +3,8 @@
 
 Checks the Agent Skills spec (https://agentskills.io/specification) plus this
 repo's own rules: portable frontmatter, working links, no orphaned reference
-files, cross-links that point at real skills, and a README that lists every
-skill.
+files, cross-links that point at real skills, one signature format in every
+example comment, and a README that lists every skill.
 
 Usage:  python3 scripts/validate_skills.py
 Needs:  PyYAML
@@ -50,6 +50,11 @@ INLINE_CODE_RE = re.compile(r"`[^`\n]*`")
 MD_LINK_RE = re.compile(r"!?\[[^\]]*\]\(\s*<?([^)\s>]+)>?[^)]*\)")
 HTML_SRC_RE = re.compile(r"""\b(?:src|href|srcset)=["']([^"']+)["']""")
 RELATED_RE = re.compile(r"^#{2,}\s*Related skills\s*$(.*?)(?=^#{1,6}\s|\Z)", re.M | re.S | re.I)
+
+# Example comments end in a tag line that names the agent and the account owner.
+# agent-comments defines the format; other skills repeat it so they work alone.
+TAG_LINE_RE = re.compile(r"^— .*$", re.M)
+TAG_FORMAT_RE = re.compile(r"^— \S.* \(agent\) for \S.*$")
 
 errors: list[tuple[Path, str]] = []
 
@@ -97,6 +102,12 @@ def check_links(path: Path, text: str) -> None:
     for target in local_targets(text):
         if target and not (path.parent / target).exists():
             fail(path, f"link target does not exist: {target}")
+
+
+def check_comment_tags(path: Path, text: str) -> None:
+    for line in TAG_LINE_RE.findall(text):
+        if not TAG_FORMAT_RE.match(line):
+            fail(path, f"comment tag must read '— AGENT (agent) for OWNER', found: {line}")
 
 
 def check_frontmatter(path: Path, meta: dict, allowed: set[str]) -> None:
@@ -151,6 +162,8 @@ def check_skill(path: Path, allowed: set[str], known: set[str], strict: bool) ->
     if not body.strip():
         fail(path, "SKILL.md has no instructions after the frontmatter")
     check_links(path, body)
+    for doc in sorted(path.parent.rglob("*.md")):
+        check_comment_tags(doc, doc.read_text(encoding="utf-8"))
 
     if not strict:
         # Hermes layout: a description that fits the skill index, and the

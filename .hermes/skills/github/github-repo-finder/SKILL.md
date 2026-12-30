@@ -1,7 +1,7 @@
 ---
 name: github-repo-finder
 description: "Use before building something new: find repos to reuse."
-version: 1.1.0
+version: 1.2.0
 author: Hermes Agent
 license: MIT
 platforms: [linux, macos, windows]
@@ -13,7 +13,7 @@ metadata:
 
 # GitHub Repo Finder
 
-Before a new project or large feature gets built, search GitHub for repositories that already solve it and recommend one of five outcomes: depend, contribute upstream, fork, inline, or build. A search costs minutes; a parallel implementation costs the build plus its upkeep. This skill researches and recommends. The user picks the path.
+Before a new project or large feature gets built, search GitHub for repositories that already solve it and recommend one of five outcomes: depend, contribute upstream, fork, inline, or build. The user picks the path.
 
 ## When to Use
 
@@ -47,7 +47,7 @@ Skip it for small self-contained changes (a bugfix, a one-off script, a function
 
 4. **Vet each candidate.** Note one line per repo:
    - Maintenance: pushed within about six months, a recent release, not archived.
-   - Adoption: stars show that someone else relies on it. A signal, not proof.
+   - Adoption: someone else relies on it. Stars are a signal, not proof.
    - Responsiveness: maintainers answer issues and review pull requests.
    - Build health: CI passes. Broken tests suggest abandonment.
    - Dependencies: no heavy or contested dependency tree.
@@ -67,11 +67,11 @@ Skip it for small self-contained changes (a bugfix, a one-off script, a function
 
    | Match | Outcome |
    |---|---|
-   | About 90% or better, actively maintained | **Depend** on it. If the last 10% is missing, **contribute upstream** (an issue or pull request to the maintainer) rather than forking a parallel copy. Recommend this explicitly: it is the option most tempting to skip, because building feels more productive than asking. |
+   | About 90% or better, actively maintained | **Depend** on it. If a piece is missing, **contribute upstream** (an issue or pull request to the maintainer) rather than keeping a parallel copy. |
    | Partial: a rough fit with missing pieces, license permits | **Fork** and build the delta when most of the repo is wanted. **Inline** (vendor) the specific files or functions when only a part is. |
    | No good match, or license or maintenance rules out every candidate | **Build** from scratch, and state why in one line so the decision is on record. |
 
-7. **Present the shortlist and one recommendation, then ask.** The paths differ in long-term cost (maintenance, control, review latency), so the choice belongs to the user. Example:
+7. **Present the shortlist and one recommendation, then ask.** Example:
 
    ```
    acme/feedparse   4.1k stars   pushed last month   MIT   ~90% fit, no Atom 0.3
@@ -87,7 +87,7 @@ Skip it for small self-contained changes (a bugfix, a one-off script, a function
    | Outcome | Next step |
    |---|---|
    | Depend | Add it with the project's package manager and pin the version. |
-   | Contribute upstream | Open an issue there first; for a pull request follow `github-workflow` (draft, never merged by the agent). |
+   | Contribute upstream | Open an issue there first; for a pull request follow `github-workflow` (draft, never merged by the agent; comments quoted and signed). |
    | Fork | `gh repo fork owner/repo --clone`, then build the delta on a branch. |
    | Inline | `gh repo clone owner/repo vendor-src -- --depth=1`, copy only the files needed, keep their license header, and record the source repo and commit next to them. |
    | Build | Record the one-line reason, then start. |
